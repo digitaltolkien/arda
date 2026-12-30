@@ -161,3 +161,51 @@ ValueError
 >>> for i in range(1, 367):
 ...     if ShireDate.from_day(i, leap=True).to_day(leap=True) != i:
 ...         print(i, repr(ShireDate.from_day(i, leap=True)), ShireDate.from_day(i, leap=True).to_day(leap=True))
+
+A date from a leap year remembers that it is one:
+
+>>> for i in range(1, 367):
+...     if ShireDate.from_day(i, leap=True).to_day() != i:
+...         print(i, repr(ShireDate.from_day(i, leap=True)), ShireDate.from_day(i, leap=True).to_day())
+
+>>> ShireDate.from_day(50) == ShireDate(19, 2)
+True
+
+>>> ShireDate.from_day(50) == ShireDate(20, 2)
+False
+
+>>> ShireDate(19, 2) == ShireDate(19, 2, leap=True)
+False
+
+>>> len({ShireDate(19, 2), ShireDate.from_day(50)})
+1
+
+Years can be put in order, and used in sets and as dictionary keys:
+
+>>> sorted([aragorn_born, isildur_born, arwen_born, elrond_born])
+[Year.FA(532), Year.SA(3209), Year.TA(241), Year.TA(2931)]
+
+>>> Year.TA(3019) > Year.SR(1418)
+True
+
+>>> Year.TA(3019) >= Year.SR(1419)
+True
+
+>>> len({Year.TA(3019), Year.SR(1419)})
+1
+
+>>> Year.TA(3019) < 3019
+Traceback (most recent call last):
+...
+TypeError: '<' not supported between instances of 'Year' and 'int'
+
+>>> max(YearDelta(53), YearDelta(234))
+YearDelta(234)
+
+>>> YearDelta(53) < 234
+Traceback (most recent call last):
+...
+TypeError: '<' not supported between instances of 'YearDelta' and 'int'
+
+>>> len({arwen_born - elrond_born, YearDelta(3740)})
+1

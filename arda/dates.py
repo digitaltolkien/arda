@@ -1,3 +1,7 @@
+from functools import total_ordering
+
+
+@total_ordering
 class Year:
     FIRST_AGE_LENGTH = 590
     SECOND_AGE_LENGTH = 3441
@@ -73,6 +77,14 @@ class Year:
     def __eq__(self, other):
         return isinstance(other, Year) and self.sun_year == other.sun_year
 
+    def __lt__(self, other):
+        if isinstance(other, Year):
+            return self.sun_year < other.sun_year
+        return NotImplemented
+
+    def __hash__(self):
+        return hash(self.sun_year)
+
     def __add__(self, other):
         if isinstance(other, YearDelta):
             return self.__class__(self.sun_year + other.years)
@@ -89,12 +101,21 @@ class Year:
         return f"{self.str_age} {self.year}"
 
 
+@total_ordering
 class YearDelta:
     def __init__(self, years):
         self.years = years
 
     def __eq__(self, other):
         return isinstance(other, YearDelta) and self.years == other.years
+
+    def __lt__(self, other):
+        if isinstance(other, YearDelta):
+            return self.years < other.years
+        return NotImplemented
+
+    def __hash__(self):
+        return hash(self.years)
 
     def __repr__(self):
         return f"YearDelta({self.years})"
@@ -184,7 +205,9 @@ class ShireDate:
             else:
                 raise ValueError
 
-    def to_day(self, leap=False):
+    def to_day(self, leap=None):
+        if leap is None:
+            leap = self.leap
         if self.month == ShireDate.YULE:
             return (366 if leap else 365) if self.day == 1 else 1
         elif self.month == ShireDate.LITHE:
@@ -197,6 +220,14 @@ class ShireDate:
             return 30 * (self.month - 1) + self.day + 1
         else:
             return 30 * (self.month - 1) + self.day + (5 if leap else 4)
+
+    def __eq__(self, other):
+        return isinstance(other, ShireDate) and (
+            (self.day, self.month, self.leap) == (other.day, other.month, other.leap)
+        )
+
+    def __hash__(self):
+        return hash((self.day, self.month, self.leap))
 
     def __repr__(self):
         if self.leap:
